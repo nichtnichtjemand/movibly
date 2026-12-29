@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 import requests
 
 BASE_URL = "https://api.transitous.org/api"
@@ -18,3 +20,36 @@ class TransitousApiClient:
         )
         response.raise_for_status()
         return response.json()
+
+    def get_station(self, stop_id: str):
+        api_response = requests.get(
+            f"{BASE_URL}/v6/stop",
+            params={"stopId": stop_id},
+            timeout=3,
+            headers={
+                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+            },
+        )
+        api_response.raise_for_status()
+        data = api_response.json()
+        response = {}
+        routes = data["routes"]
+
+        grouped = defaultdict(set)
+
+        for route in routes:
+            name = route.get("routeShortName")
+            mode = route.get("mode")
+
+            if name and mode:
+                grouped[mode].add(name)
+
+        response["name"] = data["place"]["name"]
+        response["stopId"] = data["place"]["stopId"]
+        response["importance"] = round(data["place"]["importance"], 3)
+        response["level"] = data["place"]["level"]
+        response["lat"] = round(data["place"]["lat"], 6)
+        response["lon"] = round(data["place"]["lon"], 6)
+        response["routes"] = {mode: sorted(names) for mode, names in grouped.items()}
+
+        return response

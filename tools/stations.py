@@ -11,6 +11,8 @@ def register(mcp):
         Args:
             query: Station name or search term.
             limit: Maximum number of results.
+        Returns:
+            List of matches with name, ID and more information
         """
         response = client.get_geocode(query, limit=limit)
         filtered = [
@@ -22,3 +24,10 @@ def register(mcp):
             for item in response
         ]
         return filtered
+
+    def get_station(query: str):
+        """Gets information about a station.
+
+        Args:
+            query: The ID of the station, as found with the 'search_stations' tool.
+        """
