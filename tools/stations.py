@@ -32,3 +32,4 @@ def register(mcp):
             query: The ID of the station, as found with the 'search_stations' tool.
         """
         response = client.get_station(query)
+        return response
