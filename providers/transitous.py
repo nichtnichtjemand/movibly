@@ -89,3 +89,67 @@ class TransitousApiClient:
             for d in data["stopTimes"][:10]
         ]
         return departures
+
+    def plan_journey(
+        self, from_station_id, to_station_id, time, arrive_by, max_transfers, limit
+    ):
+        api_response = requests.get(
+            f"{BASE_URL}/v6/plan",
+            params={
+                "fromPlace": from_station_id,
+                "toPlace": to_station_id,
+                "numItineraries": limit,
+                "maxItineraries": limit,
+                "time": time,
+                "arriveBy": str(arrive_by).lower(),
+                "maxTransfers": max_transfers,
+            },
+            timeout=3,
+            headers={
+                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+            },
+        )
+        api_response.raise_for_status()
+        data = api_response.json()
+        journeys = [
+            {
+                "id": j["id"],
+                "departure": j["startTime"],
+                "arrival": j["endTime"],
+                "duration_minutes": j["duration"] / 60,
+                "transfers": j["transfers"],
+                "legs": [
+                    {
+                        "mode": leg["mode"],
+                        "line": leg.get("displayName"),
+                        "from": leg["from"]["name"],
+                        "to": leg["to"]["name"],
+                        "departure": leg["startTime"],
+                        "arrival": leg["endTime"],
+                        "scheduled_departure": leg["scheduledStartTime"],
+                        "scheduled_arrival": leg["scheduledEndTime"],
+                        "departure_platform": leg["from"].get("track"),
+                        "arrival_platform": leg["to"].get("track"),
+                        "realtime": leg["realTime"],
+                        "trip_id": leg.get("tripId"),
+                        "cancelled": leg.get("cancelled", False),
+                    }
+                    for leg in j["legs"]
+                ],
+            }
+            for j in data["itineraries"]
+        ]
+        return journeys
+
+
+client = TransitousApiClient()
+journeys = client.plan_journey(
+    from_station_id="de-DELFI_de:09564:510",
+    to_station_id="de-DELFI_de:09162:100",
+    time="2026-12-29T16:00:00+01:00",
+    arrive_by=False,
+    max_transfers=2,
+    limit=3,
+)
+
+print(journeys)

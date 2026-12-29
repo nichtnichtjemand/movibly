@@ -1,0 +1,30 @@
+from providers import transitous
+
+client = transitous.TransitousApiClient()
+
+
+def register(mcp):
+
+    @mcp.tool()
+    def plan_journey(
+        from_station_id: str,
+        to_station_id: str,
+        time: str | None = None,
+        arrive_by: bool = False,
+        max_transfers: int = 5,
+        limit: int = 3,
+    ):
+        """Plan a journey.
+
+        Args:
+            from_station_id: Departure station ID, as returned by the 'search_stations' tool.
+            to_station_id: Destination station ID, as returned by the 'search_stations' tool.
+            time: The timestamp for the journey start, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z').
+            arrive_by: Whether the time is arrival time.
+            max_transfers: The maximum number of transfers in the journey.
+            limit: How many journeys can be returned.
+        """
+        response = client.plan_journey(
+            from_station_id, to_station_id, time, arrive_by, max_transfers, limit
+        )
+        return response
