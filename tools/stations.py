@@ -25,6 +25,7 @@ def register(mcp):
         ]
         return filtered
 
+    @mcp.tool()
     def get_station(query: str):
         """Gets information about a station.
 
