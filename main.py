@@ -1,10 +1,11 @@
 from mcp.server import MCPServer
 
-from tools import stations
+from tools import journeys, stations
 
 mcp = MCPServer("Movibly")
 
 stations.register(mcp)
+journeys.register(mcp)
 
 
 @mcp.tool()
