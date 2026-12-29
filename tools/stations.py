@@ -26,11 +26,30 @@ def register(mcp):
         return filtered
 
     @mcp.tool()
-    def get_station(query: str):
+    def get_station(station_id: str):
         """Gets information about a station.
 
         Args:
-            query: The ID of the station, as found with the 'search_stations' tool.
+            station_id: The station ID, as returned by the 'search_stations' tool.
         """
-        response = client.get_station(query)
+        response = client.get_station(station_id)
+        return response
+
+    @mcp.tool()
+    def get_departures(
+        station_id: str,
+        time: str | None = None,
+        mode: str = "REALTIME",
+        window: str = "3600",
+    ):
+        """Gets the departures from a station.
+
+        Args:
+            station_id: The station ID, as returned by the 'search_stations' tool.
+            time: The starting timestamp for fetching departures, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z').
+            mode:
+            The data retrieval mode ('REALTIME' or 'OFF'). 'REALTIME' fetches live data, while 'OFF' returns only scheduled timetable data.
+            window: The duration in seconds for which to fetch departures, passed as a string (e.g., '3600' for one hour).
+        """
+        response = client.get_departures(station_id, time, mode, window)
         return response
