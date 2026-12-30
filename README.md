@@ -47,5 +47,8 @@ Here are some example prompts:
 - Public transport data is powered by [Transitous](https://transitous.org/) using the [MOTIS](https://motis-project.de) routing engine.
 - Timetable data and map information are provided by various open data sources and contributors — see [Transitous Sources](https://transitous.org/sources/) and [OpenStreetMap](https://openstreetmap.org) for full licensing and attribution details.
 
+## License
+Movibly is licensed under the [MIT License](LICENSE).
+
 ## Contributing
 Feel free to create issues or PRs! I'm happy about every contribution.
