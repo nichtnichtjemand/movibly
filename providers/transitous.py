@@ -235,3 +235,41 @@ class TransitousApiClient:
         ]
 
         return legs
+
+    def get_nearby_stations(self, location: str, limit: int = 5):
+        places = self.get_geocode(
+            location,
+            type="PLACE,ADDRESS",
+            limit=1,
+        )
+
+        if not places:
+            return []
+
+        place = places[0]
+
+        response = requests.get(
+            f"{BASE_URL}/v1/reverse-geocode",
+            params={
+                "place": f"{place['lat']},{place['lon']}",
+                "type": "STOP",
+                "numResults": limit,
+            },
+            timeout=3,
+            headers={
+                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+            },
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        return [
+            {
+                "name": item["name"],
+                "id": item["id"],
+                "areas": [area["name"] for area in item.get("areas", [])],
+            }
+            for item in data
+        ]

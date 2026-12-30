@@ -70,3 +70,14 @@ def register(mcp):
         """
         response = client.get_arrivals(station_id, time, realtime_mode, window)
         return response
+
+    @mcp.tool()
+    def get_nearby_stations(location: str, limit: int = 5):
+        """Get nearby stations from a location.
+
+        Args:
+            location: The name or address of the location (e.g., 'Nuremberg Central Station').
+            limit: The maximum number of stations to return.
+        """
+        response = client.get_nearby_stations(location, limit)
+        return response
