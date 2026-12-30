@@ -19,7 +19,7 @@ def register(mcp):
         Args:
             from_station_id: Departure station ID, as returned by the 'search_stations' tool.
             to_station_id: Destination station ID, as returned by the 'search_stations' tool.
-            time: The timestamp for the journey start, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z').
+            time: The timestamp for the journey start, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z'). None defaults to current time.
             arrive_by: Whether the time is arrival time.
             max_transfers: The maximum number of transfers in the journey.
             limit: How many journeys can be returned.
@@ -27,4 +27,14 @@ def register(mcp):
         response = client.plan_journey(
             from_station_id, to_station_id, time, arrive_by, max_transfers, limit
         )
+        return response
+
+    @mcp.tool()
+    def get_trip_details(trip_id: str):
+        """Get information about a trip.
+
+        Args:
+            trip_id: Trip ID, as returned by the 'plan_journey' tool."""
+
+        response = client.get_trip_details(trip_id)
         return response
