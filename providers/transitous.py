@@ -140,16 +140,3 @@ class TransitousApiClient:
             for j in data["itineraries"]
         ]
         return journeys
-
-
-client = TransitousApiClient()
-journeys = client.plan_journey(
-    from_station_id="de-DELFI_de:09564:510",
-    to_station_id="de-DELFI_de:09162:100",
-    time="2026-12-29T16:00:00+01:00",
-    arrive_by=False,
-    max_transfers=2,
-    limit=3,
-)
-
-print(journeys)
