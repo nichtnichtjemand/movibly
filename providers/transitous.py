@@ -146,10 +146,10 @@ class TransitousApiClient:
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ):
         if time is None:
-            time = datetime.now()
+            time = datetime.now(UTC)
         else:
-            time = datetime.fromisoformat(time)
-        time += timedelta(window)
+            time = datetime.fromisoformat(time).astimezone(UTC)
+        time += timedelta(seconds=window)
         time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
         api_response = requests.get(
