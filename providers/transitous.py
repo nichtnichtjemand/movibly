@@ -140,3 +140,45 @@ class TransitousApiClient:
             for j in data["itineraries"]
         ]
         return journeys
+
+    def get_arrivals(
+        self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
+    ):
+        time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        api_response = requests.get(
+            f"{BASE_URL}/v6/stoptimes",
+            params={
+                "stopId": stop_id,
+                "realtimeMode": mode,
+                "time": time,
+                "window": window,
+                "arriveBy": True,
+            },
+            timeout=3,
+            headers={
+                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+            },
+        )
+        api_response.raise_for_status()
+        data = api_response.json()
+        departures = [
+            {
+                "line": d["routeShortName"],
+                "origin": d.get("tripFrom", {}).get("name"),
+                "origin_id": d.get("tripFrom", {}).get("stopId"),
+                "arrival": d["place"].get("arrival"),
+                "scheduled_arrival": d["place"].get("scheduledArrival"),
+                "platform": d["place"].get("track"),
+                "mode": d["mode"],
+                "realtime": d["realTime"],
+                "cancelled": d["cancelled"],
+                "trip_id": d["tripId"],
+            }
+            for d in data["stopTimes"][:10]
+        ]
+        return departures
+
+
+client = TransitousApiClient()
+
+print(client.get_arrivals("de-DELFI_de:09564:510"))
