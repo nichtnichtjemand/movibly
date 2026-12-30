@@ -40,7 +40,7 @@ def register(mcp):
         station_id: str,
         time: str | None = None,
         realtime_mode: str = "REALTIME",
-        window: str = "3600",
+        window: int = 3600,
     ):
         """Gets the departures from a station.
 
@@ -48,7 +48,7 @@ def register(mcp):
             station_id: The station ID, as returned by the 'search_stations' tool.
             time: The starting timestamp for fetching departures, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z').
             realtime_mode: The data retrieval mode ('REALTIME' or 'OFF'). 'REALTIME' fetches live data, while 'OFF' returns only scheduled timetable data.
-            window: The duration in seconds for which to fetch departures, passed as a string (e.g., '3600' for one hour).
+            window: The duration in seconds for which to fetch departures.
         """
         response = client.get_departures(station_id, time, realtime_mode, window)
         return response

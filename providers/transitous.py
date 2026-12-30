@@ -56,7 +56,7 @@ class TransitousApiClient:
         return response
 
     def get_departures(
-        self, stop_id: str, time=None, mode: str = "REALTIME", window="3600"
+        self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ):
         time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         api_response = requests.get(
