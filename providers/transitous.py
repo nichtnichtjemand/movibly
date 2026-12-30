@@ -126,12 +126,15 @@ class TransitousApiClient:
     def get_arrivals(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ):
-        if time is None:
-            time = datetime.now(UTC)
-        else:
-            time = datetime.fromisoformat(time).astimezone(UTC)
-        time += timedelta(seconds=window)
-        time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        try:
+            if time is None:
+                time = datetime.now(UTC)
+            else:
+                time = datetime.fromisoformat(time).astimezone(UTC)
+            time += timedelta(seconds=window)
+            time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            raise TransitousError("Invalid ISO 8601 timestamp.")
 
         data = self._request(
             "/v6/stoptimes",
