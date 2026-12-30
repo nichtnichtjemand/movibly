@@ -134,6 +134,10 @@ class TransitousApiClient:
                         "realtime": leg["realTime"],
                         "trip_id": leg.get("tripId"),
                         "cancelled": leg.get("cancelled", False),
+                        "scheduled_departure_platform": leg["from"].get(
+                            "scheduledTrack"
+                        ),
+                        "scheduled_arrival_platform": leg["to"].get("scheduledTrack"),
                     }
                     for leg in j["legs"]
                 ],
@@ -273,3 +277,59 @@ class TransitousApiClient:
             }
             for item in data
         ]
+
+    def refresh_journey(self, journey_id):
+        api_response = requests.get(
+            f"{BASE_URL}/v6/refresh-itinerary",
+            params={
+                "itineraryId": journey_id,
+                "detailedLegs": False,
+            },
+            timeout=3,
+            headers={
+                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+            },
+        )
+        api_response.raise_for_status()
+        data = api_response.json()
+        journeys = [
+            {
+                "id": j["id"],
+                "departure": j["startTime"],
+                "arrival": j["endTime"],
+                "duration_minutes": j["duration"] / 60,
+                "transfers": j["transfers"],
+                "legs": [
+                    {
+                        "mode": leg["mode"],
+                        "line": leg.get("displayName"),
+                        "from": leg["from"]["name"],
+                        "to": leg["to"]["name"],
+                        "departure": leg["startTime"],
+                        "arrival": leg["endTime"],
+                        "scheduled_departure": leg["scheduledStartTime"],
+                        "scheduled_arrival": leg["scheduledEndTime"],
+                        "departure_platform": leg["from"].get("track"),
+                        "arrival_platform": leg["to"].get("track"),
+                        "realtime": leg["realTime"],
+                        "trip_id": leg.get("tripId"),
+                        "cancelled": leg.get("cancelled", False),
+                        "scheduled_departure_platform": leg["from"].get(
+                            "scheduledTrack"
+                        ),
+                        "scheduled_arrival_platform": leg["to"].get("scheduledTrack"),
+                    }
+                    for leg in j["legs"]
+                ],
+            }
+            for j in [data]
+        ]
+        return journeys
+
+
+client = TransitousApiClient()
+print(
+    client.refresh_journey(
+        "CqwBCgdJQ0UgNjI1EiIyMDI2MTIzMF8xMDo1MV9kZS1ERUxGSV8zNTMyOTYwMzQ3GhVkZS1ERUxGSV9kZTowOTU2NDo1MTAhJUG4Agq5SEApAtvBiH0qJkAyG2RlLURFTEZJX2RlOjA5MTYyOjEwMDoyMjoyMjkdsRafAhJIQEEkY7X5fx0nQEicndTZBlDYu9TZBloOSElHSFNQRUVEX1JBSUxgAWkAAAAAAADwPw=="
+    )
+)

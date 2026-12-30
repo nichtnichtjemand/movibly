@@ -34,7 +34,21 @@ def register(mcp):
         """Get information about a trip.
 
         Args:
-            trip_id: Trip ID, as returned by the 'plan_journey' tool."""
+            trip_id: The trip ID, as returned by the 'plan_journey' tool.
+        """
 
         response = client.get_trip_details(trip_id)
+        return response
+
+    @mcp.tool()
+    def refresh_journey(journey_id: str):
+        """Refresh a previously planned journey with the latest available real-time information.
+
+        Returns updated departure and arrival times, delays, platform changes,
+        cancellations, and journey details without planning a new journey.
+
+        Args:
+            journey_id: The journey ID, as returned by the 'plan_journey' tool.
+        """
+        response = client.refresh_journey(journey_id)
         return response
