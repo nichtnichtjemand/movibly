@@ -1,4 +1,5 @@
 from providers import transitous
+from tools.utils import handle_errors
 
 client = transitous.TransitousApiClient()
 
@@ -6,6 +7,7 @@ client = transitous.TransitousApiClient()
 def register(mcp):
 
     @mcp.tool()
+    @handle_errors
     def plan_journey(
         from_station_id: str,
         to_station_id: str,
@@ -30,6 +32,7 @@ def register(mcp):
         return response
 
     @mcp.tool()
+    @handle_errors
     def get_trip_details(trip_id: str):
         """Get information about a trip.
 
@@ -41,6 +44,7 @@ def register(mcp):
         return response
 
     @mcp.tool()
+    @handle_errors
     def refresh_journey(journey_id: str):
         """Refresh a previously planned journey with the latest available real-time information.
 

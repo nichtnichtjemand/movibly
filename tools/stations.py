@@ -1,10 +1,12 @@
 from providers import transitous
+from tools.utils import handle_errors
 
 client = transitous.TransitousApiClient()
 
 
 def register(mcp):
     @mcp.tool()
+    @handle_errors
     def search_stations(query: str, limit: int = 3):
         """Search for public transit stations by name.
 
@@ -26,6 +28,7 @@ def register(mcp):
         return filtered
 
     @mcp.tool()
+    @handle_errors
     def get_station(station_id: str):
         """Gets information about a station.
 
@@ -36,6 +39,7 @@ def register(mcp):
         return response
 
     @mcp.tool()
+    @handle_errors
     def get_departures(
         station_id: str,
         time: str | None = None,
@@ -54,6 +58,7 @@ def register(mcp):
         return response
 
     @mcp.tool()
+    @handle_errors
     def get_arrivals(
         station_id: str,
         time: str | None = None,
@@ -72,6 +77,7 @@ def register(mcp):
         return response
 
     @mcp.tool()
+    @handle_errors
     def get_nearby_stations(location: str, limit: int = 5):
         """Get nearby stations from a location.
 
