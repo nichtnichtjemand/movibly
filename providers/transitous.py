@@ -48,7 +48,7 @@ class TransitousApiClient:
         response["name"] = data["place"]["name"]
         response["stopId"] = data["place"]["stopId"]
         response["importance"] = round(data["place"]["importance"], 3)
-        response["level"] = data["place"]["level"]
+        response["level"] = data["place"].get("level")
         response["lat"] = round(data["place"]["lat"], 6)
         response["lon"] = round(data["place"]["lon"], 6)
         response["routes"] = {mode: sorted(names) for mode, names in grouped.items()}
@@ -58,7 +58,8 @@ class TransitousApiClient:
     def get_departures(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ):
-        time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if time is None:
+            time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         api_response = requests.get(
             f"{BASE_URL}/v6/stoptimes",
             params={
