@@ -185,7 +185,53 @@ class TransitousApiClient:
         ]
         return departures
 
+    def get_trip_details(self, trip_id: str):
+        api_response = requests.get(
+            f"{BASE_URL}/v6/trip",
+            params={
+                "tripId": trip_id,
+                "detailedLegs": False,
+            },
+            timeout=3,
+            headers={
+                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+            },
+        )
+        api_response.raise_for_status()
 
-client = TransitousApiClient()
+        data = api_response.json()
 
-print(client.get_arrivals("de-DELFI_de:09564:510"))
+        stop_keys = {
+            "name",
+            "stopId",
+            "arrival",
+            "departure",
+            "scheduledArrival",
+            "scheduledDeparture",
+            "track",
+            "cancelled",
+        }
+
+        def filter_stop(stop):
+            return {k: v for k, v in stop.items() if k in stop_keys}
+
+        legs = [
+            {
+                "trip_id": leg["tripId"],
+                "line": leg["displayName"],
+                "mode": leg["mode"],
+                "realtime": leg["realTime"],
+                "cancelled": leg.get("cancelled", False),
+                "stops": [
+                    filter_stop(stop)
+                    for stop in [
+                        leg["from"],
+                        *leg.get("intermediateStops", []),
+                        leg["to"],
+                    ]
+                ],
+            }
+            for leg in data["legs"]
+        ]
+
+        return legs
