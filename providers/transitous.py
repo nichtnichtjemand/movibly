@@ -11,28 +11,17 @@ class TransitousApiClient:
         pass
 
     def get_geocode(self, location: str, type: str = "STOP", limit: int = 5):
-        response = requests.get(
-            f"{BASE_URL}/v1/geocode",
+        data = self._request(
+            "/v1/geocode",
             params={"text": location, "type": type, "numResults": limit},
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        response.raise_for_status()
-        return response.json()
+        return data
 
     def get_station(self, stop_id: str):
-        api_response = requests.get(
-            f"{BASE_URL}/v6/stop",
+        data = self._request(
+            "/v6/stop",
             params={"stopId": stop_id},
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        api_response.raise_for_status()
-        data = api_response.json()
         response = {}
         routes = data["routes"]
 
@@ -60,21 +49,15 @@ class TransitousApiClient:
     ):
         if time is None:
             time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        api_response = requests.get(
-            f"{BASE_URL}/v6/stoptimes",
+        data = self._request(
+            "/v6/stoptimes",
             params={
                 "stopId": stop_id,
                 "realtimeMode": mode,
                 "time": time,
                 "window": window,
             },
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        api_response.raise_for_status()
-        data = api_response.json()
         departures = [
             {
                 "line": d["routeShortName"],
@@ -94,8 +77,8 @@ class TransitousApiClient:
     def plan_journey(
         self, from_station_id, to_station_id, time, arrive_by, max_transfers, limit
     ):
-        api_response = requests.get(
-            f"{BASE_URL}/v6/plan",
+        data = self._request(
+            "/v6/plan",
             params={
                 "fromPlace": from_station_id,
                 "toPlace": to_station_id,
@@ -105,13 +88,7 @@ class TransitousApiClient:
                 "arriveBy": str(arrive_by).lower(),
                 "maxTransfers": max_transfers,
             },
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        api_response.raise_for_status()
-        data = api_response.json()
         journeys = [
             {
                 "id": j["id"],
@@ -156,8 +133,8 @@ class TransitousApiClient:
         time += timedelta(seconds=window)
         time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-        api_response = requests.get(
-            f"{BASE_URL}/v6/stoptimes",
+        data = self._request(
+            "/v6/stoptimes",
             params={
                 "stopId": stop_id,
                 "realtimeMode": mode,
@@ -165,13 +142,7 @@ class TransitousApiClient:
                 "window": window,
                 "arriveBy": True,
             },
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        api_response.raise_for_status()
-        data = api_response.json()
         departures = [
             {
                 "line": d["routeShortName"],
@@ -190,20 +161,13 @@ class TransitousApiClient:
         return departures
 
     def get_trip_details(self, trip_id: str):
-        api_response = requests.get(
-            f"{BASE_URL}/v6/trip",
+        data = self._request(
+            "/v6/trip",
             params={
                 "tripId": trip_id,
                 "detailedLegs": False,
             },
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        api_response.raise_for_status()
-
-        data = api_response.json()
 
         stop_keys = {
             "name",
@@ -252,22 +216,14 @@ class TransitousApiClient:
 
         place = places[0]
 
-        response = requests.get(
-            f"{BASE_URL}/v1/reverse-geocode",
+        data = self._request(
+            "/v1/reverse-geocode",
             params={
                 "place": f"{place['lat']},{place['lon']}",
                 "type": "STOP",
                 "numResults": limit,
             },
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-
-        response.raise_for_status()
-
-        data = response.json()
 
         return [
             {
@@ -279,19 +235,13 @@ class TransitousApiClient:
         ]
 
     def refresh_journey(self, journey_id):
-        api_response = requests.get(
-            f"{BASE_URL}/v6/refresh-itinerary",
+        data = self._request(
+            "/v6/refresh-itinerary",
             params={
                 "itineraryId": journey_id,
                 "detailedLegs": False,
             },
-            timeout=3,
-            headers={
-                "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
-            },
         )
-        api_response.raise_for_status()
-        data = api_response.json()
         journeys = [
             {
                 "id": j["id"],
@@ -325,3 +275,38 @@ class TransitousApiClient:
             for j in [data]
         ]
         return journeys
+
+    def _request(self, endpoint: str, params):
+        try:
+            response = requests.get(
+                f"{BASE_URL}{endpoint}",
+                params=params,
+                timeout=3,
+                headers={
+                    "User-Agent": "Movibly/0.1.0 (nichtnichtjemand@user.hackclub.app)"
+                },
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.Timeout:
+            raise TransitousError("Transitous API timed out.")
+        except requests.exceptions.HTTPError as e:
+            response = e.response
+            if response is None:
+                raise TransitousError("No HTTP response received.") from e
+
+            try:
+                error_message = response.json().get("error") or response.reason
+            except ValueError, AttributeError:
+                error_message = response.reason
+
+            raise TransitousError(
+                f"HTTP {response.status_code}: {error_message}"
+            ) from e
+
+        except requests.exceptions.RequestException:
+            raise TransitousError("Failed to communicate with Transitous.")
+
+
+class TransitousError(Exception):
+    pass
