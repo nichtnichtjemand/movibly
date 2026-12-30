@@ -145,7 +145,8 @@ class TransitousApiClient:
     def get_arrivals(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ):
-        time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if time is None:
+            time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         api_response = requests.get(
             f"{BASE_URL}/v6/stoptimes",
             params={
