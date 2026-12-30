@@ -14,6 +14,7 @@ You can use it either with directly installing the plugin or adding the MCP serv
 2. Click on `Add` -> `Add custom MCP server`
 3. Upload the [icon](plugin/assets/logo.png)
 4. Fill in the blanks as following:
+
 | Field | Content |
 | --- | --- |
 | Name | Movibly |
@@ -21,6 +22,7 @@ You can use it either with directly installing the plugin or adding the MCP serv
 | Connection type | Server URL |
 | Connection | https://movibly.nichtnichtjemand.hackclub.app/mcp |
 | Authentication | No authentication |
+
 5. Accept and install
 6. Test it
 
