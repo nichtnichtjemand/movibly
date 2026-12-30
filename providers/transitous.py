@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import requests
 
@@ -146,7 +146,12 @@ class TransitousApiClient:
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ):
         if time is None:
-            time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+            time = datetime.now()
+        else:
+            time = datetime.fromisoformat(time)
+        time += timedelta(window)
+        time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+
         api_response = requests.get(
             f"{BASE_URL}/v6/stoptimes",
             params={
