@@ -325,11 +325,3 @@ class TransitousApiClient:
             for j in [data]
         ]
         return journeys
-
-
-client = TransitousApiClient()
-print(
-    client.refresh_journey(
-        "CqwBCgdJQ0UgNjI1EiIyMDI2MTIzMF8xMDo1MV9kZS1ERUxGSV8zNTMyOTYwMzQ3GhVkZS1ERUxGSV9kZTowOTU2NDo1MTAhJUG4Agq5SEApAtvBiH0qJkAyG2RlLURFTEZJX2RlOjA5MTYyOjEwMDoyMjoyMjkdsRafAhJIQEEkY7X5fx0nQEicndTZBlDYu9TZBloOSElHSFNQRUVEX1JBSUxgAWkAAAAAAADwPw=="
-    )
-)
