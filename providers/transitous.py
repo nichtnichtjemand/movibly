@@ -10,7 +10,7 @@ class TransitousApiClient:
     def __init__(self):
         pass
 
-    def get_geocode(self, location: str, type: str = "STOP", limit: int = 5) -> dict:
+    def get_geocode(self, location: str, type: str = "STOP", limit: int = 5):
         data = self._request(
             "/v1/geocode",
             params={"text": location, "type": type, "numResults": limit},
@@ -237,7 +237,7 @@ class TransitousApiClient:
             for item in data
         ]
 
-    def refresh_journey(self, journey_id) -> list[dict]:
+    def refresh_journey(self, journey_id: str) -> list[dict]:
         data = self._request(
             "/v6/refresh-itinerary",
             params={
