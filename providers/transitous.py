@@ -217,7 +217,7 @@ class TransitousApiClient:
         journeys = self._format_journey(data)
         return journeys
 
-    def _request(self, endpoint: str, params) -> dict:
+    def _request(self, endpoint: str, params) -> dict | list:
         try:
             response = requests.get(
                 f"{BASE_URL}{endpoint}",
