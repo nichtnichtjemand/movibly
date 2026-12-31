@@ -45,6 +45,8 @@ def register(mcp):
         time: str | None = None,
         realtime_mode: str = "REALTIME",
         window: int = 3600,
+        limit: int = 10,
+        line: str | None = None,
     ):
         """Gets the departures from a station.
 
@@ -53,8 +55,12 @@ def register(mcp):
             time: The starting timestamp for fetching departures, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z').
             realtime_mode: The data retrieval mode ('REALTIME' or 'OFF'). 'REALTIME' fetches live data, while 'OFF' returns only scheduled timetable data.
             window: The duration in seconds for which to fetch departures.
+            limit: The maximum number of results to return. Defaults to 10.
+            line: Filter results by an exact line name (e.g., 'S2' or '56'). Case-insensitive. None returns all lines.
         """
-        response = client.get_departures(station_id, time, realtime_mode, window)
+        response = client.get_departures(
+            station_id, time, realtime_mode, window, limit, line
+        )
         return response
 
     @mcp.tool()
@@ -64,6 +70,8 @@ def register(mcp):
         time: str | None = None,
         realtime_mode: str = "REALTIME",
         window: int = 3600,
+        limit: int = 10,
+        line: str | None = None,
     ):
         """Gets the arrivals at a station.
 
@@ -72,8 +80,12 @@ def register(mcp):
             time: The starting timestamp for fetching arrivals, in ISO 8601 format (e.g., '2026-12-29T14:00:57Z').
             realtime_mode: The data retrieval mode ('REALTIME' or 'OFF'). 'REALTIME' fetches live data, while 'OFF' returns only scheduled timetable data.
             window: The duration in seconds for which to fetch arrivals.
+            limit: The maximum number of results to return. Defaults to 10.
+            line: Filter results by an exact line name (e.g., 'S2' or '56'). Case-insensitive. None returns all lines.
         """
-        response = client.get_arrivals(station_id, time, realtime_mode, window)
+        response = client.get_arrivals(
+            station_id, time, realtime_mode, window, limit, line
+        )
         return response
 
     @mcp.tool()
