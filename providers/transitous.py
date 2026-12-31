@@ -47,32 +47,7 @@ class TransitousApiClient:
     def get_departures(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ) -> list[dict]:
-        if time is None:
-            time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-        data = self._request(
-            "/v6/stoptimes",
-            params={
-                "stopId": stop_id,
-                "realtimeMode": mode,
-                "time": time,
-                "window": window,
-            },
-        )
-        departures = [
-            {
-                "line": d["routeShortName"],
-                "destination": d["headsign"],
-                "departure": d["place"].get("departure"),
-                "scheduled_departure": d["place"].get("scheduledDeparture"),
-                "platform": d["place"].get("track"),
-                "mode": d["mode"],
-                "realtime": d["realTime"],
-                "cancelled": d["cancelled"],
-                "trip_id": d["tripId"],
-            }
-            for d in data["stopTimes"][:10]
-        ]
-        return departures
+        return self._get_stop_events(stop_id, time, mode, window, arrivals=False)
 
     def plan_journey(
         self, from_station_id, to_station_id, time, arrive_by, max_transfers, limit
@@ -95,15 +70,30 @@ class TransitousApiClient:
     def get_arrivals(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
     ) -> list[dict]:
+
+        return self._get_stop_events(stop_id, time, mode, window, arrivals=True)
+
+    def _get_stop_events(
+        self,
+        stop_id: str,
+        time=None,
+        mode: str = "REALTIME",
+        window=3600,
+        arrivals: bool = False,
+    ):
         try:
-            if time is None:
-                time = datetime.now(UTC)
-            else:
-                time = datetime.fromisoformat(time).astimezone(UTC)
-            time += timedelta(seconds=window)
-            time = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+            dt = (
+                datetime.now(UTC)
+                if time is None
+                else datetime.fromisoformat(time).astimezone(UTC)
+            )
+
+            if arrivals:
+                dt += timedelta(seconds=window)
+
+            time = dt.strftime("%Y-%m-%dT%H:%M:%SZ")
         except ValueError:
-            raise TransitousError("Invalid ISO 8601 timestamp.")
+            raise TransitousError("Invalid ISO 8601 Timestamp")
 
         data = self._request(
             "/v6/stoptimes",
@@ -112,16 +102,26 @@ class TransitousApiClient:
                 "realtimeMode": mode,
                 "time": time,
                 "window": window,
-                "arriveBy": True,
+                "arriveBy": str(arrivals).lower(),
             },
         )
-        departures = [
+        formatted_data = [
             {
                 "line": d["routeShortName"],
-                "origin": d.get("tripFrom", {}).get("name"),
-                "origin_id": d.get("tripFrom", {}).get("stopId"),
-                "arrival": d["place"].get("arrival"),
-                "scheduled_arrival": d["place"].get("scheduledArrival"),
+                **(
+                    {
+                        "origin": d.get("tripFrom", {}).get("name"),
+                        "origin_id": d.get("tripFrom", {}).get("stopId"),
+                    }
+                    if arrivals
+                    else {"destination": d["headsign"]}
+                ),
+                "arrival" if arrivals else "departure": d["place"].get(
+                    "arrival" if arrivals else "departure"
+                ),
+                "scheduled_arrival" if arrivals else "scheduled_departure": d[
+                    "place"
+                ].get("scheduledArrival" if arrivals else "scheduledDeparture"),
                 "platform": d["place"].get("track"),
                 "mode": d["mode"],
                 "realtime": d["realTime"],
@@ -130,7 +130,7 @@ class TransitousApiClient:
             }
             for d in data["stopTimes"][:10]
         ]
-        return departures
+        return formatted_data
 
     def get_trip_details(self, trip_id: str) -> list[dict]:
         data = self._request(
