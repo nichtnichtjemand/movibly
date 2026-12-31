@@ -45,9 +45,17 @@ class TransitousApiClient:
         return response
 
     def get_departures(
-        self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
+        self,
+        stop_id: str,
+        time=None,
+        mode: str = "REALTIME",
+        window=3600,
+        limit: int = 10,
+        line: str | None = None,
     ) -> list[dict]:
-        return self._get_stop_events(stop_id, time, mode, window, arrivals=False)
+        return self._get_stop_events(
+            stop_id, time, mode, window, limit, line, arrivals=False
+        )
 
     def plan_journey(
         self, from_station_id, to_station_id, time, arrive_by, max_transfers, limit
@@ -68,10 +76,18 @@ class TransitousApiClient:
         return journeys
 
     def get_arrivals(
-        self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
+        self,
+        stop_id: str,
+        time=None,
+        mode: str = "REALTIME",
+        window=3600,
+        limit: int = 10,
+        line=None,
     ) -> list[dict]:
 
-        return self._get_stop_events(stop_id, time, mode, window, arrivals=True)
+        return self._get_stop_events(
+            stop_id, time, mode, window, limit, line, arrivals=True
+        )
 
     def _get_stop_events(
         self,
@@ -79,6 +95,8 @@ class TransitousApiClient:
         time=None,
         mode: str = "REALTIME",
         window=3600,
+        limit=10,
+        line=None,
         arrivals: bool = False,
     ):
         try:
@@ -105,6 +123,12 @@ class TransitousApiClient:
                 "arriveBy": str(arrivals).lower(),
             },
         )
+        events = data["stopTimes"]
+
+        if line is not None:
+            events = [
+                d for d in events if d["routeShortName"].casefold() == line.casefold()
+            ]
         formatted_data = [
             {
                 "line": d["routeShortName"],
@@ -128,7 +152,7 @@ class TransitousApiClient:
                 "cancelled": d["cancelled"],
                 "trip_id": d["tripId"],
             }
-            for d in data["stopTimes"][:10]
+            for d in events[:limit]
         ]
         return formatted_data
 
