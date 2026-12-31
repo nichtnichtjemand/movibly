@@ -10,14 +10,14 @@ class TransitousApiClient:
     def __init__(self):
         pass
 
-    def get_geocode(self, location: str, type: str = "STOP", limit: int = 5):
+    def get_geocode(self, location: str, type: str = "STOP", limit: int = 5) -> dict:
         data = self._request(
             "/v1/geocode",
             params={"text": location, "type": type, "numResults": limit},
         )
         return data
 
-    def get_station(self, stop_id: str):
+    def get_station(self, stop_id: str) -> dict:
         data = self._request(
             "/v6/stop",
             params={"stopId": stop_id},
@@ -46,7 +46,7 @@ class TransitousApiClient:
 
     def get_departures(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
-    ):
+    ) -> list[dict]:
         if time is None:
             time = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         data = self._request(
@@ -76,7 +76,7 @@ class TransitousApiClient:
 
     def plan_journey(
         self, from_station_id, to_station_id, time, arrive_by, max_transfers, limit
-    ):
+    ) -> list[dict]:
         data = self._request(
             "/v6/plan",
             params={
@@ -125,7 +125,7 @@ class TransitousApiClient:
 
     def get_arrivals(
         self, stop_id: str, time=None, mode: str = "REALTIME", window=3600
-    ):
+    ) -> list[dict]:
         try:
             if time is None:
                 time = datetime.now(UTC)
@@ -163,7 +163,7 @@ class TransitousApiClient:
         ]
         return departures
 
-    def get_trip_details(self, trip_id: str):
+    def get_trip_details(self, trip_id: str) -> list[dict]:
         data = self._request(
             "/v6/trip",
             params={
@@ -183,7 +183,7 @@ class TransitousApiClient:
             "cancelled",
         }
 
-        def filter_stop(stop):
+        def filter_stop(stop) -> dict:
             return {k: v for k, v in stop.items() if k in stop_keys}
 
         legs = [
@@ -207,7 +207,7 @@ class TransitousApiClient:
 
         return legs
 
-    def get_nearby_stations(self, location: str, limit: int = 5):
+    def get_nearby_stations(self, location: str, limit: int = 5) -> list[dict]:
         places = self.get_geocode(
             location,
             type="PLACE,ADDRESS",
@@ -237,7 +237,7 @@ class TransitousApiClient:
             for item in data
         ]
 
-    def refresh_journey(self, journey_id):
+    def refresh_journey(self, journey_id) -> list[dict]:
         data = self._request(
             "/v6/refresh-itinerary",
             params={
@@ -279,7 +279,7 @@ class TransitousApiClient:
         ]
         return journeys
 
-    def _request(self, endpoint: str, params):
+    def _request(self, endpoint: str, params) -> dict:
         try:
             response = requests.get(
                 f"{BASE_URL}{endpoint}",
