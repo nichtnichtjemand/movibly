@@ -58,7 +58,14 @@ class TransitousApiClient:
         )
 
     def plan_journey(
-        self, from_station_id, to_station_id, time, arrive_by, max_transfers, limit
+        self,
+        from_station_id,
+        to_station_id,
+        time,
+        arrive_by,
+        max_transfers,
+        limit,
+        transport_modes: list[str] | None = None,
     ) -> list[dict]:
         data = self._request(
             "/v6/plan",
@@ -70,6 +77,9 @@ class TransitousApiClient:
                 "time": time,
                 "arriveBy": str(arrive_by).lower(),
                 "maxTransfers": max_transfers,
+                "transitModes": ",".join(transport_modes)
+                if transport_modes is not None
+                else "TRANSIT",
             },
         )
         journeys = self._format_journey(data)

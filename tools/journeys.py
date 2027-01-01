@@ -15,6 +15,7 @@ def register(mcp):
         arrive_by: bool = False,
         max_transfers: int = 5,
         limit: int = 3,
+        transport_modes: list[str] | None = None,
     ):
         """Plan a journey.
 
@@ -25,9 +26,38 @@ def register(mcp):
             arrive_by: Whether the time is arrival time.
             max_transfers: The maximum number of transfers in the journey.
             limit: How many journeys can be returned.
+            transport_modes: Optional list of allowed public transport modes.
+                Supported values:
+                - TRANSIT: All public transport modes
+                - RAIL: All railway modes
+                - HIGHSPEED_RAIL: High-speed trains
+                - LONG_DISTANCE: Intercity trains
+                - NIGHT_RAIL: Night trains
+                - REGIONAL_RAIL: Regional trains
+                - SUBURBAN: Suburban trains (e.g., S-Bahn)
+                - SUBWAY: Metro and underground trains
+                - TRAM: Trams
+                - BUS: Local buses
+                - COACH: Long-distance buses
+                - FERRY: Ferries
+                - AIRPLANE: Flights
+                - FUNICULAR: Funicular railways
+                - AERIAL_LIFT: Cable cars and gondolas
+                - ODM: On-demand transport
+                - RIDE_SHARING: Ride sharing
+                - OTHER: Other public transport modes
+
+                If None, all public transport modes are allowed.
+                Example: ["REGIONAL_RAIL", "SUBURBAN", "BUS"].
         """
         response = client.plan_journey(
-            from_station_id, to_station_id, time, arrive_by, max_transfers, limit
+            from_station_id,
+            to_station_id,
+            time,
+            arrive_by,
+            max_transfers,
+            limit,
+            transport_modes,
         )
         return response
 
