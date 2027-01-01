@@ -49,7 +49,8 @@ def register(mcp):
 
                 If None, all public transport modes are allowed.
                 Example: ["REGIONAL_RAIL", "SUBURBAN", "BUS"].
-        """
+                Note: Some transit lines may be incorrectly classified in the underlying transit data.
+                As a result, filtering by transport mode may exclude relevant connections."""
         response = client.plan_journey(
             from_station_id,
             to_station_id,
