@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+          content="Public transit, right inside ChatGPT.">
+
+    <title>Movibly — Public transit, simplified.</title>
+
+    <link rel="icon" href="icon.png">
+
+    <style>
+        :root {
+            color-scheme: light dark;
+
+            --background: #f3f8fc;
+            --foreground: #303249;
+            --muted: #656b80;
+            --blue: #99d1ea;
+            --blue-light: #b4cfe5;
+            --border: #dce5ef;
+            --button: #303249;
+            --button-text: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background: #191b28;
+                --foreground: #edf3fa;
+                --muted: #a4afc2;
+                --border: #343749;
+                --button: #b4cfe5;
+                --button-text: #303249;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+
+            background:
+                radial-gradient(
+                    ellipse at 50% 20%,
+                    rgba(153, 209, 234, 0.18),
+                    transparent 60%
+                ),
+                var(--background);
+
+            color: var(--foreground);
+            font-family: system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px 40px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 750;
+            letter-spacing: -0.8px;
+        }
+
+        .brand img {
+            width: 36px;
+            height: 36px;
+        }
+
+        header a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 60px 24px;
+        }
+
+        .hero {
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 30px;
+            box-shadow: 0 16px 48px
+                        rgba(70, 120, 170, 0.18);
+        }
+
+        h1 {
+            font-size: clamp(64px, 12vw, 100px);
+            letter-spacing: -0.075em;
+            line-height: 1;
+            margin: 30px 0 16px;
+        }
+
+        h2 {
+            font-size: clamp(22px, 5vw, 30px);
+            font-weight: 550;
+            letter-spacing: -0.04em;
+            margin: 0 0 18px;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.65;
+            max-width: 480px;
+            margin: 0 auto 36px;
+        }
+
+        .install {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+
+            padding: 20px 36px;
+            border-radius: 18px;
+
+            background: var(--button);
+            color: var(--button-text);
+            text-decoration: none;
+            font-size: 19px;
+            font-weight: 650;
+
+            box-shadow: 0 8px 26px
+                        rgba(48, 50, 73, 0.16);
+
+            transition: transform 0.2s,
+                        box-shadow 0.2s;
+        }
+
+        .install:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 34px
+                        rgba(48, 50, 73, 0.24);
+        }
+
+        .install:active {
+            transform: translateY(0);
+        }
+
+        .install:focus-visible {
+            outline: 3px solid var(--blue);
+            outline-offset: 5px;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 40px;
+        }
+
+        .feature {
+            padding: 9px 16px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 24px 40px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: inherit;
+            text-underline-offset: 4px;
+        }
+
+        @media (max-width: 600px) {
+            header, footer {
+                padding: 20px 24px;
+            }
+
+            .logo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .install {
+                width: 100%;
+                max-width: 320px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .install {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <img src="icon.png" alt="">
+            Movibly
+        </div>
+
+        <a href="https://github.com/nichtnichtjemand/movibly">
+            GitHub
+        </a>
+    </header>
+
+    <main>
+        <section class="hero">
+            <img class="logo"
+                 src="icon.png"
+                 alt="Movibly logo">
+
+            <h1>Movibly.</h1>
+
+            <h2>Public transit, simplified.</h2>
+
+            <p>
+                Plan your journeys, find nearby stations
+                and check real-time departures —
+                all within ChatGPT.
+            </p>
+
+            <a class="install" id="install"
+               href="https://chatgpt.com/">
+                Install in ChatGPT
+            </a>
+
+            <div class="features">
+                <span class="feature">Journey planning</span>
+                <span class="feature">Live departures</span>
+                <span class="feature">Real-time updates</span>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Movibly</span>
+
+        <span>
+            Powered by
+            <a href="https://transitous.org/">
+                Transitous
+            </a>
+        </span>
+    </footer>
+
+    <script>
+        const INSTALL_PROMPT = "Connect a plugin for me. It's website is 'https://movibly.nichtnichtjemand.hackclub.app', read what it is there, and look at the GitHub repository linked there. You will see the MCP endpoint there too, it does not have auth.";
+
+        document.getElementById("install").href =
+            "https://chatgpt.com/?q=" +
+            encodeURIComponent(INSTALL_PROMPT);
+    </script>
+</body>
+</html>
