@@ -1,11 +1,17 @@
 from providers import transitous
-from tools.utils import handle_errors
+from tools.utils import handle_errors, tool_config
 
 client = transitous.TransitousApiClient()
 
+from mcp.server import MCPServer
 
-def register(mcp):
-    @mcp.tool()
+
+def register(mcp: MCPServer):
+    @mcp.tool(
+        **tool_config(
+            "Find stations", "Searching for stations", "Searched for stations"
+        )
+    )
     @handle_errors
     def search_stations(query: str, limit: int = 3):
         """Search for public transit stations by name.
@@ -27,7 +33,13 @@ def register(mcp):
         ]
         return filtered
 
-    @mcp.tool()
+    @mcp.tool(
+        **tool_config(
+            "Fetch station information",
+            "Fetching station information",
+            "Found station information",
+        )
+    )
     @handle_errors
     def get_station(station_id: str):
         """Gets information about a station.
@@ -38,7 +50,13 @@ def register(mcp):
         response = client.get_station(station_id)
         return response
 
-    @mcp.tool()
+    @mcp.tool(
+        **tool_config(
+            "Read station departures",
+            "Reading station departures",
+            "Got station departures",
+        )
+    )
     @handle_errors
     def get_departures(
         station_id: str,
@@ -63,7 +81,13 @@ def register(mcp):
         )
         return response
 
-    @mcp.tool()
+    @mcp.tool(
+        **tool_config(
+            "Read station arrivals",
+            "Reading station arrivals",
+            "Got station arrivals",
+        )
+    )
     @handle_errors
     def get_arrivals(
         station_id: str,
@@ -88,7 +112,13 @@ def register(mcp):
         )
         return response
 
-    @mcp.tool()
+    @mcp.tool(
+        **tool_config(
+            "Find nearby stations",
+            "Finding nearby stations",
+            "Found nearby stations",
+        )
+    )
     @handle_errors
     def get_nearby_stations(location: str, limit: int = 5):
         """Get nearby stations from a location.
